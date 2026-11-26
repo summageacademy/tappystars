@@ -15,6 +15,30 @@
         <p class="loader-text">TappyStars</p>
     </div>
 
+    <div id="farewell-story-modal" class="farewell-story-overlay" role="dialog" aria-modal="true" style="display:none;">
+        <div class="farewell-story-progress">
+            <div class="farewell-story-progress-fill"></div>
+        </div>
+        <div class="farewell-story-body">
+            <div class="farewell-story-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+            </div>
+            <h2 class="farewell-story-title" data-i18n="farewell_title">We are ending TappyStars</h2>
+            <div class="farewell-deadline-box">
+                <span data-i18n="farewell_deadline">Deadline: October 28, 14:00 (Tashkent Time)</span>
+                <span id="farewell-deadline-countdown" class="farewell-deadline-countdown"></span>
+            </div>
+            <ul class="farewell-story-list">
+                <li data-i18n="farewell_bullet_1">Earn up to 35 Stars max (25 Stars for Bear, 35 Stars for Gift Box).</li>
+                <li data-i18n="farewell_bullet_2">Withdraw your last gifts from the platform before it closes.</li>
+                <li data-i18n="farewell_bullet_3">All gifts users ordered will be sent.</li>
+            </ul>
+        </div>
+        <button type="button" class="farewell-story-btn" onclick="closeFarewellModal()" data-i18n="farewell_continue">Continue</button>
+    </div>
+
     <header class="top-bar" id="top-bar" style="display: none;">
         <div class="currency-badge">
             <svg class="icon coin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
@@ -438,25 +462,25 @@
                         <p>Gift Box</p>
                         <button class="action-btn" onclick="buyGift('Gift Box', 35)">35 ⭐</button>
                     </div>
-                    <div class="glass-card gift-item">
+                    <div class="glass-card gift-item gift-unavailable" aria-disabled="true">
                         <img src="images/bouquette.webp" alt="Bouquet" class="tg-gift-img">
                         <p>Bouquet</p>
-                        <button class="action-btn" onclick="buyGift('Bouquet Gift', 75)">75 ⭐</button>
+                        <button class="action-btn" disabled data-i18n="gift_unavailable">Unavailable</button>
                     </div>
-                    <div class="glass-card gift-item">
+                    <div class="glass-card gift-item gift-unavailable" aria-disabled="true">
                         <img src="images/rose.webp" alt="Rose" class="tg-gift-img">
                         <p>Rose</p>
-                        <button class="action-btn" onclick="buyGift('Rose Gift', 75)">75 ⭐</button>
+                        <button class="action-btn" disabled data-i18n="gift_unavailable">Unavailable</button>
                     </div>
-                    <div class="glass-card gift-item">
+                    <div class="glass-card gift-item gift-unavailable" aria-disabled="true">
                         <img src="images/diamond.webp" alt="Diamond" class="tg-gift-img">
                         <p>Diamond</p>
-                        <button class="action-btn" onclick="buyGift('Diamond Gift', 110)">110 ⭐</button>
+                        <button class="action-btn" disabled data-i18n="gift_unavailable">Unavailable</button>
                     </div>
-                    <div class="glass-card gift-item">
+                    <div class="glass-card gift-item gift-unavailable" aria-disabled="true">
                         <img src="images/trophy.webp" alt="Trophy" class="tg-gift-img">
                         <p>Trophy</p>
-                        <button class="action-btn" onclick="buyGift('Trophy Gift', 110)">110 ⭐</button>
+                        <button class="action-btn" disabled data-i18n="gift_unavailable">Unavailable</button>
                     </div>
                 </div>
             </div>

@@ -242,6 +242,15 @@ const TRANSLATIONS = {
         terms_title_8: "8. Service Availability & Updates",
         terms_body_8: "TappyStars is provided 'as is.' We reserve the right to adjust game economy rates, league thresholds, booster durations, and reward pools at any time to maintain platform balance.",
         spin_for_ad: "Spin for Ad",
+        farewell_title: "We are ending TappyStars",
+        farewell_bullet_1: "Earn up to 35 Stars max (25 Stars for Bear, 35 Stars for Gift Box).",
+        farewell_bullet_2: "Withdraw your last gifts from the platform before it closes.",
+        farewell_bullet_3: "All gifts users ordered will be sent.",
+        farewell_continue: "Continue",
+        gift_unavailable: "Unavailable",
+        star_cap_reached: "35 Stars limit reached (Stars + Coins).",
+        farewell_deadline: "Deadline: October 28, 14:00 (Tashkent Time)",
+        farewell_deadline_ended: "Platform closed (October 28, 14:00 Tashkent Time)",
     },
     ru: {
         tap_to_mine: "Нажимайте для добычи монет",
@@ -448,6 +457,15 @@ const TRANSLATIONS = {
         terms_title_8: "8. Доступность сервиса",
         terms_body_8: "TappyStars предоставляется по принципу 'как есть'. Мы оставляем за собой право изменять экономику игры, лимиты лиг и пулы наград для поддержания баланса платформы.",
         spin_for_ad: "Крутить за рекламу",
+        farewell_title: "Мы закрываем TappyStars",
+        farewell_bullet_1: "Максимум 35 Звёзд (25 за Медведя, 35 за Gift Box).",
+        farewell_bullet_2: "Выведите последние подарки с платформы до закрытия.",
+        farewell_bullet_3: "Все заказанные пользователями подарки будут отправлены.",
+        farewell_continue: "Продолжить",
+        gift_unavailable: "Недоступно",
+        farewell_deadline: "Дедлайн: 28 октября, 14:00 (время Ташкента)",
+        farewell_deadline_ended: "Платформа закрыта (28 октября, 14:00 по Ташкенту)",
+        star_cap_reached: "Достигнут лимит 35 Звёзд (Звёзды + Монеты)."
     },
     uz: {
         tap_to_mine: "Tanga olish uchun bosing",
@@ -653,7 +671,16 @@ const TRANSLATIONS = {
         terms_body_7: "Avto-klikerlar, emulatorlar yoki skriptlardan foydalanish taqiqlanadi. Qoidalarni buzganlar bloklanishi va balansi nollashtirilishi mumkin.",
         terms_title_8: "8. Xizmat mavjudligi",
         terms_body_8: "TappyStars 'boricha' taqdim etiladi. Biz o'yin iqtisodiyoti va mukofotlarni o'zgartirish huquqini saqlab qolamiz.",
-        spin_for_ad: "Reklama orqali aylantirish"
+        spin_for_ad: "Reklama orqali aylantirish",
+        farewell_title: "TappyStars faoliyatini yakunlayapmiz",
+        farewell_bullet_1: "Maksimum 35 Yulduz (Ayiq uchun 25, Gift Box uchun 35 Yulduz).",
+        farewell_bullet_2: "Platforma yopilguncha so'nggi sovg'alaringizni yechib oling.",
+        farewell_bullet_3: "Foydalanuvchilar buyurtma qilgan barcha sovg'alar yuboriladi.",
+        farewell_continue: "Davom etish",
+        gift_unavailable: "Mavjud emas",
+        farewell_deadline: "Muddat: 28-oktabr, 14:00 (Toshkent vaqti)",
+        farewell_deadline_ended: "Platforma yopilgan (28-oktabr, 14:00 Toshkent vaqti)",
+        star_cap_reached: "35 Yulduz limiti tugadi (Yulduz + Tanga)."
     }
 };
 
@@ -1203,17 +1230,17 @@ window.doDailyTask = async (taskId) => {
         const ok = await showAd();
         if (!ok) return;
         dt.ad1 = true;
-        userData.stars = (userData.stars || 0) + 1;
+        const addedStars = getAllowedStarsToAdd(1);
+        userData.stars = (userData.stars || 0) + addedStars;
         try {
-            await updateDoc(userRef, {
-                stars: increment(1),
-                dailyTasks: dt
-            });
+            const payload = { dailyTasks: dt };
+            if (addedStars > 0) payload.stars = increment(addedStars);
+            await updateDoc(userRef, payload);
         } catch (e) {}
         updateUI();
         updateDailyTasksUI();
         safeHaptic('notification', 'success');
-        safeAlert('+1 Star!', false);
+        safeAlert(addedStars > 0 ? `+${addedStars} Star!` : t('star_cap_reached'), false);
     } else if (taskId === 'ad3') {
         if (dt.ad3Claimed || (dt.ad3 || 0) >= 3) return;
         const ok = await showAd();
@@ -1612,6 +1639,7 @@ function initApp() {
     document.getElementById('top-bar').style.display = 'flex';
     document.getElementById('app-content').style.display = 'block';
     document.getElementById('bottom-nav').style.display = 'flex';
+    showFarewellStoryModal();
     updateNftStickyVisibility('earn');
 
     if (!userData.onboardingDone) {
@@ -2231,11 +2259,13 @@ async function doSpinAnimation() {
         const prize = built.win;
         try {
             if (prize.type === 'coins') {
-                userData.coins = (userData.coins || 0) + prize.amount;
-                await updateDoc(userRef, { coins: increment(prize.amount) });
+                const allowedCoins = getAllowedCoinsToAdd(prize.amount);
+                userData.coins = (userData.coins || 0) + allowedCoins;
+                if (allowedCoins > 0) await updateDoc(userRef, { coins: increment(allowedCoins) });
             } else if (prize.type === 'stars') {
-                userData.stars = (userData.stars || 0) + prize.amount;
-                await updateDoc(userRef, { stars: increment(prize.amount) });
+                const allowedStars = getAllowedStarsToAdd(prize.amount);
+                userData.stars = (userData.stars || 0) + allowedStars;
+                if (allowedStars > 0) await updateDoc(userRef, { stars: increment(allowedStars) });
             }
         } catch (e) {}
         updateUI();
@@ -2479,6 +2509,10 @@ function updateBearGiftButton() {
 
 window.buyGift = (name, cost) => {
     if (!userData) return;
+    if (!ALLOWED_GIFTS.includes(name)) {
+        safeAlert(t('gift_unavailable'), true);
+        return;
+    }
     if (cost > 0 && (userData.stars || 0) < cost) {
         safeAlert('Not enough Stars.', true);
         return;
@@ -2601,19 +2635,22 @@ window.confirmExchange = async () => {
         safeAlert(t('not_enough_coins'), true);
         return;
     }
-    const stars = Math.floor(coins / 1000);
+    const rawStars = Math.floor(coins / 1000);
+    const stars = getAllowedStarsToAdd(rawStars);
+    if (stars <= 0) {
+        safeAlert(t('star_cap_reached'), true);
+        return;
+    }
     const spent = stars * 1000;
-    
-    // Clamp at 0 minimum
     userData.coins = Math.max(0, (userData.coins || 0) - spent);
     userData.stars = (userData.stars || 0) + stars;
-    
     try {
         await updateDoc(userRef, {
-            coins: Math.max(0, (userData.coins || 0)), // Ensure Firestore also receives non-negative value
+            coins: userData.coins,
             stars: increment(stars)
         });
     } catch (e) {}
+
     updateUI();
     closeExchangeModal();
     safeAlert(`+${stars} Stars!`, false);
@@ -3284,6 +3321,54 @@ function rankBadge(rank) {
     if (rank === 3) return '<span class="lb-rank lb-rank-3">3</span>';
     return `<span class="lb-rank">${rank}</span>`;
 }
+
+const MAX_STARS_CAP = 35;
+const COINS_PER_STAR = 1000;
+const ALLOWED_GIFTS = ['Bear Gift', 'Gift Box'];
+
+function getCombinedStarEquiv(stars = userData?.stars || 0, coins = userData?.coins || 0) {
+    return Math.max(0, Number(stars) || 0) + Math.floor(Math.max(0, Number(coins) || 0) / COINS_PER_STAR);
+}
+
+// Returns how many new stars (0..requested) may be added without exceeding 35 total (stars + coin-stars).
+// Never reduces an existing balance already above 35.
+function getAllowedStarsToAdd(requestedStars) {
+    if (!userData || requestedStars <= 0) return 0;
+    const curStars = Math.max(0, Number(userData.stars) || 0);
+    const curCoins = Math.max(0, Number(userData.coins) || 0);
+    const combined = getCombinedStarEquiv(curStars, curCoins);
+    if (curStars >= MAX_STARS_CAP || combined >= MAX_STARS_CAP) return 0;
+    const roomByStars = MAX_STARS_CAP - curStars;
+    const roomByCombined = MAX_STARS_CAP - combined;
+    return Math.max(0, Math.min(requestedStars, roomByStars, roomByCombined));
+}
+
+// Caps coin earnings so (stars + floor(coins / 1000)) never exceeds 35 when adding coins,
+// while leaving users who already exceed 35 untouched.
+function getAllowedCoinsToAdd(requestedCoins, pendingStarsToAdd = 0) {
+    if (!userData || requestedCoins <= 0) return 0;
+    const curStars = Math.max(0, Number(userData.stars) || 0) + Math.max(0, Number(pendingStarsToAdd) || 0);
+    const curCoins = Math.max(0, Number(userData.coins) || 0);
+    const curTotalEquiv = curStars + Math.floor(curCoins / COINS_PER_STAR);
+    if (curTotalEquiv >= MAX_STARS_CAP) return 0;
+    const maxTotalCoins = (MAX_STARS_CAP - curStars) * COINS_PER_STAR + (COINS_PER_STAR - 1);
+    const roomCoins = Math.max(0, maxTotalCoins - curCoins);
+    return Math.min(requestedCoins, roomCoins);
+}
+
+function showFarewellStoryModal() {
+    const modal = document.getElementById('farewell-story-modal');
+    if (!modal) return;
+    applyLanguage();
+    modal.style.display = 'flex';
+    safeHaptic('notification', 'warning');
+}
+
+window.closeFarewellModal = () => {
+    const modal = document.getElementById('farewell-story-modal');
+    if (modal) modal.style.display = 'none';
+    safeHaptic('selection');
+};
 
 async function loadAccountLeaderboard(metric = 'coins', animate = false) {
     const list = document.getElementById('account-full-leaderboard-list');
